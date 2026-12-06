@@ -1,0 +1,31 @@
+[project]
+name = "shuukatsu"
+version = "0.1.0"
+description = "A self-hosted dead man's switch: monthly check-in emails, and a package email to your people if you stop answering."
+readme = "README.md"
+authors = [
+    { name = "divin", email = "71128266+divin@users.noreply.github.com" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "apscheduler>=3.11.3",
+    "fastapi>=0.165.2",
+    "pydantic-settings>=2.16.4",
+    "uvicorn[standard]>=0.55.0",
+]
+
+[project.scripts]
+shuukatsu = "shuukatsu:main"
+
+[build-system]
+requires = ["uv_build>=0.13.9,<0.14.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "aiosmtpd>=1.4.6",
+    "httpx>=0.29.0",
+    "pytest>=9.2.0",
+    "ruff>=0.17.6",
+    "ty>=1.2.0",
+]

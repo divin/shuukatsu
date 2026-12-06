@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en" data-theme="dusk">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="A self-hosted dead man's switch.">
+    <title>{% block title %}{{ config.title }}{% endblock title %}</title>
+  </head>
+  <body>
+    <div class="page">
+      <main>
+        {% block content %}{% endblock content %}
+      </main>
+    </div>
+  </body>
+</html>

@@ -1,0 +1,4 @@
+base_url = "http://localhost:8000/"
+title = "shuukatsu"
+generate_sitemap = false
+build_search_index = false

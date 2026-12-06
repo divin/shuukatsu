@@ -1,0 +1,11 @@
+services:
+  shuukatsu:
+    build: .
+    image: shuukatsu
+    restart: unless-stopped
+    environment:
+      TZ: ${TZ:-Europe/Berlin}
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./shuukatsu-data:/data

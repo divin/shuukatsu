@@ -1,0 +1,27 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+build/
+dist/
+wheels/
+*.egg-info
+
+# Other
+PLAN.md
+
+# Virtual environments
+.venv/
+
+# Local secrets/configuration; keep example.env tracked
+.env
+
+# Zola output is generated during builds
+/frontend/public/
+
+# Local data volumes and frontend installs
+.local-data/
+/shuukatsu-data/
+node_modules/
