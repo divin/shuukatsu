@@ -17,7 +17,9 @@ def app_env(tmp_path: Path) -> Iterator[TestClient]:
     static_dir = tmp_path / "static"
     (static_dir / "status").mkdir(parents=True)
     (static_dir / "status" / "index.html").write_text("<html>status</html>")
-    app = create_app(data_dir=tmp_path / "data", static_dir=static_dir)
+    app = create_app(
+        data_dir=tmp_path / "data", static_dir=static_dir, start_scheduler=False
+    )
     with TestClient(app) as client:
         yield client
 

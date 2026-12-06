@@ -59,7 +59,12 @@ def app_env(tmp_path: Path) -> Iterator[AppEnv]:
         package={"recipients": ["a@example.com"], "subject": "s", "body": "b"},
     )
     save_settings(tmp_path, settings)
-    app = create_app(data_dir=tmp_path, static_dir=static_dir, transport=transport)
+    app = create_app(
+        data_dir=tmp_path,
+        static_dir=static_dir,
+        transport=transport,
+        start_scheduler=False,
+    )
     with TestClient(app) as client:
         yield AppEnv(client, tmp_path, captured)
 

@@ -98,9 +98,11 @@ def send_checkin(
         html_body=html_body,
         transport=transport,
     )
-    state.last_checkin_sent_at = utcnow()
-    state.confirm_token = confirm_token
-    state.pause_token = pause_token
-    state.paused_until = None
-    state.last_event = "check-in sent"
-    return state
+    return State(
+        last_checkin_sent_at=utcnow(),
+        confirm_token=confirm_token,
+        pause_token=pause_token,
+        paused_until=None,
+        triggered_at=state.triggered_at,
+        last_event="check-in sent",
+    )

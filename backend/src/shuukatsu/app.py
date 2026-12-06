@@ -5,7 +5,10 @@ the JSON API used by those pages and by the check-in email links. The UI is
 behind a single password gate; the token endpoints and /healthz are public.
 """
 
+import asyncio
 import os
+from collections.abc import AsyncGenerator
+from contextlib import asynccontextmanager
 from pathlib import Path
 
 from fastapi import FastAPI
@@ -13,6 +16,7 @@ from fastapi.staticfiles import StaticFiles
 
 from .auth import install_auth
 from .mailing import Transport, real_transport
+from .scheduler import run_due_cycle, start_cycle_scheduler
 from .tokens import install_token_routes
 
 
@@ -20,6 +24,7 @@ def create_app(
     data_dir: Path | None = None,
     static_dir: Path | None = None,
     transport: Transport = real_transport,
+    start_scheduler: bool = True,
 ) -> FastAPI:
     """Create and configure the FastAPI application.
 
@@ -33,6 +38,8 @@ def create_app(
         SHUUKATSU_STATIC_DIR environment variable or ``../frontend/public``.
     transport:
         Mail delivery hook; defaults to a real SMTP connection.
+    start_scheduler:
+        Start the daily cycle scheduler on startup. Disable in tests.
 
     Returns
     -------
@@ -46,7 +53,29 @@ def create_app(
 
     resolved_data_dir.mkdir(parents=True, exist_ok=True)
 
-    app = FastAPI(title="shuukatsu")
+    @asynccontextmanager
+    async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
+        scheduler = None
+        startup_task = None
+        if start_scheduler:
+            scheduler = start_cycle_scheduler(resolved_data_dir, transport)
+            # A dead man's switch must react on startup, not up to a day later.
+            startup_task = asyncio.create_task(
+                asyncio.to_thread(run_due_cycle, resolved_data_dir, transport),
+                name="startup-cycle",
+            )
+        try:
+            yield
+        finally:
+            if scheduler is not None:
+                scheduler.shutdown(wait=False)
+            if startup_task is not None:
+                try:
+                    await asyncio.wait_for(asyncio.shield(startup_task), timeout=30)
+                except (TimeoutError, asyncio.CancelledError):
+                    startup_task.cancel()
+
+    app = FastAPI(title="shuukatsu", lifespan=lifespan)
 
     @app.get("/healthz")
     def healthz() -> dict[str, str]:
