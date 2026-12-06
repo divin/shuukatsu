@@ -68,7 +68,7 @@ def _login_page(mode: str, error: str | None = None) -> str:
 {error_html}        <label>Password
           <input type="password" name="password" required autocomplete="current-password">
         </label>
-{confirm_field}        <button type="submit">{submit}</button>
+{confirm_field}        <button type="submit" class="button button--primary">{submit}</button>
       </form>
     </main>
   </body>

@@ -39,6 +39,8 @@ def test_login_page_offers_setup_when_no_password_set(app_env: TestClient) -> No
     response = app_env.get("/login")
     assert response.status_code == 200
     assert "Set a password" in response.text
+    # The submit button uses the Kohaku primary style, not the UA default.
+    assert 'class="button button--primary"' in response.text
 
 
 def test_setup_sets_password_and_issues_session(app_env: TestClient) -> None:
