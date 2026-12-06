@@ -3,10 +3,11 @@
 from __future__ import annotations
 
 import secrets
+from collections.abc import Sequence
 from datetime import datetime
 
 from .config import Settings
-from .mailing import Transport, real_transport, send_mail
+from .mailing import Attachment, Transport, real_transport, send_mail
 from .state import State
 
 
@@ -58,6 +59,7 @@ def send_package(
     state: State,
     now: datetime,
     transport: Transport = real_transport,
+    attachments: Sequence[Attachment] | None = None,
 ) -> State:
     """Send the package to all recipients and return the triggered state.
 
@@ -74,6 +76,7 @@ def send_package(
         text_body=text_body,
         html_body=html_body,
         transport=transport,
+        attachments=attachments,
     )
     return State(
         last_checkin_sent_at=state.last_checkin_sent_at,

@@ -9,15 +9,20 @@ import asyncio
 import os
 from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
+from datetime import datetime
 from pathlib import Path
 
 from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 
+from .attachments import load_attachments
+from .attachments_api import install_attachment_routes
 from .auth import install_auth
+from .config import Settings
 from .mailing import Transport, real_transport
 from .package import send_package
 from .scheduler import run_due_cycle, start_cycle_scheduler
+from .state import State
 from .tokens import install_token_routes
 
 
@@ -58,14 +63,33 @@ def create_app(
     async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
         scheduler = None
         startup_task = None
+
+        def package_trigger(
+            settings: Settings,
+            state: State,
+            now: datetime,
+            transport: Transport,
+        ) -> State:
+            """Send the package with the stored attachments."""
+            return send_package(
+                settings,
+                state,
+                now,
+                transport,
+                attachments=load_attachments(resolved_data_dir),
+            )
+
         if start_scheduler:
             scheduler = start_cycle_scheduler(
-                resolved_data_dir, transport, trigger=send_package
+                resolved_data_dir, transport, trigger=package_trigger
             )
             # A dead man's switch must react on startup, not up to a day later.
             startup_task = asyncio.create_task(
                 asyncio.to_thread(
-                    run_due_cycle, resolved_data_dir, transport, send_package
+                    run_due_cycle,
+                    resolved_data_dir,
+                    transport,
+                    package_trigger,
                 ),
                 name="startup-cycle",
             )
@@ -95,6 +119,7 @@ def create_app(
 
     install_auth(app, resolved_data_dir)
     install_token_routes(app, resolved_data_dir, transport)
+    install_attachment_routes(app, resolved_data_dir)
 
     # The catch-all static mount goes last so the API routes win.
     if resolved_static_dir.is_dir():

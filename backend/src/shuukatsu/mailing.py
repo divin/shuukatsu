@@ -3,13 +3,23 @@
 from __future__ import annotations
 
 import smtplib
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
+from dataclasses import dataclass
 from email.message import EmailMessage
 
 from .config import Settings
 
 #: A transport connects to the SMTP server and delivers the message.
 Transport = Callable[[str, int, str, str, EmailMessage], None]
+
+
+@dataclass(frozen=True)
+class Attachment:
+    """A file to attach to an outgoing email."""
+
+    name: str
+    content: bytes
+    content_type: str
 
 
 def real_transport(
@@ -31,6 +41,7 @@ def send_mail(
     text_body: str,
     html_body: str,
     transport: Transport = real_transport,
+    attachments: Sequence[Attachment] | None = None,
 ) -> None:
     """Build and deliver a multipart/alternative email.
 
@@ -48,6 +59,8 @@ def send_mail(
         HTML version of the message.
     transport:
         Delivery hook; defaults to a real SMTP connection.
+    attachments:
+        Optional files to attach.
     """
     message = EmailMessage()
     message["From"] = settings.smtp.from_address
@@ -55,6 +68,14 @@ def send_mail(
     message["Subject"] = subject
     message.set_content(text_body)
     message.add_alternative(html_body, subtype="html")
+    for attachment in attachments or []:
+        maintype, _, subtype = attachment.content_type.partition("/")
+        message.add_attachment(
+            attachment.content,
+            maintype=maintype or "application",
+            subtype=subtype or "octet-stream",
+            filename=attachment.name,
+        )
     transport(
         settings.smtp.host,
         settings.smtp.port,
