@@ -15,6 +15,7 @@ from pathlib import Path
 from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 
+from .actions_api import install_action_routes
 from .attachments import load_attachments
 from .attachments_api import install_attachment_routes
 from .auth import install_auth
@@ -120,6 +121,7 @@ def create_app(
     install_auth(app, resolved_data_dir)
     install_token_routes(app, resolved_data_dir, transport)
     install_attachment_routes(app, resolved_data_dir)
+    install_action_routes(app, resolved_data_dir, transport)
 
     # The catch-all static mount goes last so the API routes win.
     if resolved_static_dir.is_dir():
