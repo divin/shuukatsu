@@ -16,6 +16,7 @@ from fastapi.staticfiles import StaticFiles
 
 from .auth import install_auth
 from .mailing import Transport, real_transport
+from .package import send_package
 from .scheduler import run_due_cycle, start_cycle_scheduler
 from .tokens import install_token_routes
 
@@ -58,10 +59,14 @@ def create_app(
         scheduler = None
         startup_task = None
         if start_scheduler:
-            scheduler = start_cycle_scheduler(resolved_data_dir, transport)
+            scheduler = start_cycle_scheduler(
+                resolved_data_dir, transport, trigger=send_package
+            )
             # A dead man's switch must react on startup, not up to a day later.
             startup_task = asyncio.create_task(
-                asyncio.to_thread(run_due_cycle, resolved_data_dir, transport),
+                asyncio.to_thread(
+                    run_due_cycle, resolved_data_dir, transport, send_package
+                ),
                 name="startup-cycle",
             )
         try:
