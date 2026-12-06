@@ -40,6 +40,10 @@
         <label for="smtp-password">Password</label>
         <input id="smtp-password" class="input" name="smtp_password" type="password" autocomplete="off">
       </div>
+      <div class="field">
+        <label for="smtp-from">From address (defaults to the username when empty)</label>
+        <input id="smtp-from" class="input" name="smtp_from" type="email" autocomplete="off">
+      </div>
     </section>
 
     <section class="card" aria-labelledby="checkin-heading">
@@ -77,9 +81,10 @@
         <textarea id="package-body" class="textarea" name="package_body"></textarea>
       </div>
       <div class="field">
-        <label for="package-attachments">Attachments</label>
+        <label for="package-attachments">Attachments (up to 10 files, 25 MB total)</label>
         <input id="package-attachments" class="input" name="package_attachments" type="file" multiple>
       </div>
+      <ul id="attachment-list" class="attachment-list"></ul>
     </section>
 
     <p id="settings-result" class="alert" role="status" hidden></p>

@@ -24,6 +24,7 @@ from .mailing import Transport, real_transport
 from .package import send_package
 from .scheduler import run_due_cycle, start_cycle_scheduler
 from .state import State
+from .status_api import install_status_routes
 from .tokens import install_token_routes
 
 
@@ -122,6 +123,7 @@ def create_app(
     install_token_routes(app, resolved_data_dir, transport)
     install_attachment_routes(app, resolved_data_dir)
     install_action_routes(app, resolved_data_dir, transport)
+    install_status_routes(app, resolved_data_dir)
 
     # The catch-all static mount goes last so the API routes win.
     if resolved_static_dir.is_dir():

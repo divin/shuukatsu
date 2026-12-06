@@ -12,6 +12,14 @@ test("Zola generates the shuukatsu pages, Kohaku styles, and scripts", async () 
     readFile(new URL("scripts/theme-switch.js", publicDir), "utf8"),
   ]);
 
+  // The entry script talks to the backend API.
+  const mainScript = await readFile(new URL("scripts/main.mjs", publicDir), "utf8");
+  assert.match(mainScript, /\/api\/status/);
+  assert.match(mainScript, /\/api\/settings/);
+  assert.match(mainScript, /\/api\/test-smtp/);
+  assert.match(mainScript, /\/api\/trigger/);
+  assert.match(mainScript, /\/api\/attachments/);
+
   // Status page: skeleton, theme switcher, and the test buttons.
   assert.match(statusHtml, /<html lang="en" data-theme="dusk">/);
   assert.match(statusHtml, /<title>shuukatsu — Status<\/title>/);
@@ -32,6 +40,8 @@ test("Zola generates the shuukatsu pages, Kohaku styles, and scripts", async () 
   assert.match(settingsHtml, /id="checkin-recipient"/);
   assert.match(settingsHtml, /id="package-recipients"/);
   assert.match(settingsHtml, /id="package-attachments"/);
+  assert.match(settingsHtml, /id="smtp-from"/);
+  assert.match(settingsHtml, /id="attachment-list"/);
   assert.match(settingsHtml, /id="save-settings"/);
 
   // Kohaku tokens: all three themes and the project layout compile.
