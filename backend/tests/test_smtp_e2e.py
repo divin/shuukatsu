@@ -17,7 +17,7 @@ from aiosmtpd.controller import Controller
 from aiosmtpd.smtp import Envelope
 
 from shuukatsu.checkin import send_checkin
-from shuukatsu.config import Settings
+from shuukatsu.config import Settings, save_settings
 from shuukatsu.mailing import Attachment, real_transport
 from shuukatsu.package import send_package
 from shuukatsu.state import State, utcnow
@@ -120,3 +120,48 @@ def test_package_delivered_over_real_smtp_with_attachment(
     # Attachments ride in the MIME payload base64-encoded.
     assert base64.b64encode(b"hello from the vault") in content
     assert b"note.txt" in content
+
+
+def test_confirm_link_sends_receipt_over_real_smtp(
+    smtp_server: tuple[Collector, int], tmp_path: object
+) -> None:
+    """Clicking the confirm link must deliver a receipt via real SMTP.
+
+    Guards against the receipt transport being called with blank
+    connection parameters, which used to turn every confirm click into
+    a 500 error page after the state was already saved.
+    """
+    from pathlib import Path as PathLib
+
+    from fastapi.testclient import TestClient
+
+    from shuukatsu.app import create_app
+    from shuukatsu.checkin import send_checkin
+    from shuukatsu.state import save_state
+
+    collector, port = smtp_server
+    data_dir = PathLib(str(tmp_path)) / "data"
+    data_dir.mkdir(parents=True)
+    settings = make_settings(port)
+    save_settings(data_dir, settings)
+    static_dir = data_dir / "static"
+    static_dir.mkdir()
+    (static_dir / "index.html").write_text("<html></html>")
+
+    state = send_checkin(settings, State(), transport=real_transport)
+    save_state(data_dir, state)
+    assert len(collector.envelopes) == 1  # the check-in itself
+
+    client = TestClient(
+        create_app(
+            data_dir=data_dir,
+            static_dir=static_dir,
+            transport=real_transport,
+            start_scheduler=False,
+        )
+    )
+    response = client.get(f"/api/tokens/confirm/{state.confirm_token}")
+    assert response.status_code == 200, response.text
+    assert len(collector.envelopes) == 2  # check-in + receipt
+    receipt = collector.envelopes[1]
+    assert receipt.rcpt_tos == ["me@example.com"]

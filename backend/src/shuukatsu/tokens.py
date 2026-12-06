@@ -9,7 +9,7 @@ from pathlib import Path
 from fastapi import FastAPI
 from fastapi.responses import HTMLResponse
 
-from .config import load_settings
+from .config import Settings, load_settings
 from .lifecycle import InvalidToken, confirm, pause, rearm
 from .mailing import Transport
 from .state import load_state, save_state, utcnow
@@ -50,19 +50,25 @@ def _not_found() -> HTMLResponse:
 
 
 def _send_receipt(
+    settings: Settings,
     transport: Transport,
-    from_address: str,
     to: str,
     subject: str,
     body: str,
 ) -> None:
     """Send the plain-text receipt confirming what the link did."""
     message = EmailMessage()
-    message["From"] = from_address
+    message["From"] = settings.smtp.from_address
     message["To"] = to
     message["Subject"] = subject
     message.set_content(body)
-    transport("", 0, "", "", message)
+    transport(
+        settings.smtp.host,
+        settings.smtp.port,
+        settings.smtp.username,
+        settings.smtp.password,
+        message,
+    )
 
 
 def install_token_routes(app: FastAPI, data_dir: Path, transport: Transport) -> None:
@@ -103,8 +109,8 @@ def install_token_routes(app: FastAPI, data_dir: Path, transport: Transport) -> 
             return _not_found()
         save_state(data_dir, updated)
         _send_receipt(
+            settings,
             transport,
-            settings.smtp.from_address,
             settings.check_in.recipient,
             f"shuukatsu: {title.lower()}",
             receipt,
@@ -125,8 +131,8 @@ def install_token_routes(app: FastAPI, data_dir: Path, transport: Transport) -> 
         save_state(data_dir, updated)
         paused_until = updated.paused_until
         _send_receipt(
+            settings,
             transport,
-            settings.smtp.from_address,
             settings.check_in.recipient,
             "shuukatsu: paused",
             f"Check-ins are paused until {paused_until.date().isoformat() if paused_until else 'unknown'}.",
