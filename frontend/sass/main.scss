@@ -1,0 +1,119 @@
+// Kohaku design system (vendored submodule): the three themes (paper /
+// dusk / coal) as CSS custom properties, the reset, base element styles,
+// and the shared component patterns (buttons, fields, cards, alerts).
+@use "kohaku/sass/kohaku";
+
+// ---------------------------------------------------------------------------
+// shuukatsu page layout
+// ---------------------------------------------------------------------------
+
+.site-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    width: 100%;
+    max-width: 60rem;
+    margin-inline: auto;
+}
+
+.brand {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: var(--text-md);
+    font-weight: 700;
+    letter-spacing: -0.01em;
+}
+
+.site-nav {
+    display: flex;
+    gap: var(--space-4);
+
+    a {
+        color: var(--muted);
+        font-size: var(--text-sm);
+        font-weight: 600;
+
+        &:hover {
+            color: var(--ink);
+        }
+
+        &.active {
+            color: var(--accent);
+        }
+    }
+}
+
+.theme-select {
+    width: auto;
+    padding: var(--space-1) var(--space-3);
+    font-size: var(--text-sm);
+}
+
+.eyebrow {
+    margin-bottom: var(--space-1);
+    color: var(--accent);
+    font-size: var(--text-xs);
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+}
+
+.page-header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--space-4);
+    margin-bottom: var(--space-6);
+}
+
+.status-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-3);
+    margin-bottom: var(--space-6);
+}
+
+.status-value {
+    font-size: var(--text-lg);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+}
+
+.card + .card {
+    margin-top: var(--space-4);
+}
+
+.form-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+}
+
+// Destructive actions: outlined in the error color, never solid ember.
+.button--danger {
+    border-color: var(--error);
+    color: var(--error);
+
+    &:hover:not(:disabled) {
+        background: color-mix(in srgb, var(--error) 12%, transparent);
+    }
+}
+
+@media (max-width: 760px) {
+    .status-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 480px) {
+    .status-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .page-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}

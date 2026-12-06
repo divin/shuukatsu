@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+
+{% block title %}shuukatsu — Settings{% endblock title %}
+
+{% block content %}
+  <div class="page-header">
+    <div>
+      <p class="eyebrow">Configuration</p>
+      <h1>Settings</h1>
+    </div>
+    <div class="form-actions">
+      <button id="save-settings" class="button button--primary" type="button">Save</button>
+    </div>
+  </div>
+
+  <form id="settings-form">
+    <section class="card" aria-labelledby="general-heading">
+      <h2 id="general-heading" class="card-title">General</h2>
+      <div class="field">
+        <label for="base-url">Base URL (used for the links in emails)</label>
+        <input id="base-url" class="input" name="base_url" type="url" placeholder="http://shuukatsu.tailnet.ts.net:8000" autocomplete="off">
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="smtp-heading">
+      <h2 id="smtp-heading" class="card-title">Mail (SMTP)</h2>
+      <div class="field">
+        <label for="smtp-host">SMTP host</label>
+        <input id="smtp-host" class="input" name="smtp_host" type="text" autocomplete="off">
+      </div>
+      <div class="field">
+        <label for="smtp-port">SMTP port</label>
+        <input id="smtp-port" class="input" name="smtp_port" type="number" min="1" max="65535" autocomplete="off">
+      </div>
+      <div class="field">
+        <label for="smtp-username">Username</label>
+        <input id="smtp-username" class="input" name="smtp_username" type="text" autocomplete="off">
+      </div>
+      <div class="field">
+        <label for="smtp-password">Password</label>
+        <input id="smtp-password" class="input" name="smtp_password" type="password" autocomplete="off">
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="checkin-heading">
+      <h2 id="checkin-heading" class="card-title">Check-in</h2>
+      <div class="field">
+        <label for="checkin-recipient">Your email address (check-ins go here)</label>
+        <input id="checkin-recipient" class="input" name="checkin_recipient" type="email" autocomplete="off">
+      </div>
+      <div class="field">
+        <label for="check-interval">Check-in interval (days)</label>
+        <input id="check-interval" class="input" name="check_interval_days" type="number" min="1">
+      </div>
+      <div class="field">
+        <label for="deadline-window">Deadline window (days after a check-in)</label>
+        <input id="deadline-window" class="input" name="deadline_window_days" type="number" min="1">
+      </div>
+      <div class="field">
+        <label for="pause-days">Pause duration (days)</label>
+        <input id="pause-days" class="input" name="pause_days" type="number" min="1">
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="package-heading">
+      <h2 id="package-heading" class="card-title">Package email</h2>
+      <div class="field">
+        <label for="package-recipients">Recipients (comma-separated)</label>
+        <input id="package-recipients" class="input" name="package_recipients" type="text" placeholder="name@example.com, other@example.com" autocomplete="off">
+      </div>
+      <div class="field">
+        <label for="package-subject">Subject</label>
+        <input id="package-subject" class="input" name="package_subject" type="text">
+      </div>
+      <div class="field">
+        <label for="package-body">Body</label>
+        <textarea id="package-body" class="textarea" name="package_body"></textarea>
+      </div>
+      <div class="field">
+        <label for="package-attachments">Attachments</label>
+        <input id="package-attachments" class="input" name="package_attachments" type="file" multiple>
+      </div>
+    </section>
+
+    <p id="settings-result" class="alert" role="status" hidden></p>
+  </form>
+{% endblock content %}

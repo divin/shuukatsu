@@ -1,7 +1,7 @@
 set dotenv-load := false
 
 # Default: format, lint, type-check, and test the project.
-default: fmt lint check test
+default: fmt lint check test frontend-test
 
 # Format the backend code.
 fmt:
@@ -24,6 +24,10 @@ check: frontend-check
 # Run backend tests, building the Zola site required by the app test.
 test: frontend-build
     cd backend && uv run pytest tests -q
+
+# Run dependency-free frontend tests.
+frontend-test: frontend-build
+    cd frontend && node --test tests/
 
 # Validate Zola templates and links.
 frontend-check:

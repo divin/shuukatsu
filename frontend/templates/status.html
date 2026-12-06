@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+
+{% block title %}shuukatsu — Status{% endblock title %}
+
+{% block content %}
+  <div class="page-header">
+    <div>
+      <p class="eyebrow">Alive signal</p>
+      <h1>Status</h1>
+    </div>
+  </div>
+
+  <section aria-label="Current state">
+    <div class="status-grid">
+      <article class="card">
+        <h2 class="card-title">State</h2>
+        <p id="status-state" class="status-value">Loading…</p>
+      </article>
+      <article class="card">
+        <h2 class="card-title">Next check-in</h2>
+        <p id="status-next-checkin" class="status-value">—</p>
+      </article>
+      <article class="card">
+        <h2 class="card-title">Deadline</h2>
+        <p id="status-deadline" class="status-value">—</p>
+      </article>
+      <article class="card">
+        <h2 class="card-title">Last event</h2>
+        <p id="status-last-event" class="status-value">—</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="tests-heading">
+    <h2 id="tests-heading" class="card-title">Tests</h2>
+    <p class="muted">Rehearse the real thing before you need it.</p>
+    <div class="form-actions">
+      <button id="test-smtp" class="button button--ghost" type="button">Test SMTP</button>
+      <button id="trigger-now" class="button button--ghost button--danger" type="button">Trigger now</button>
+    </div>
+    <p id="actions-result" class="alert" role="status" hidden></p>
+  </section>
+{% endblock content %}
