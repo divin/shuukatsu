@@ -1,7 +1,8 @@
 """FastAPI application for shuukatsu.
 
 Serves the Zola-built status and settings pages as static files and exposes
-the JSON API used by those pages and by the check-in email links.
+the JSON API used by those pages and by the check-in email links. The UI is
+behind a single password gate; the token endpoints and /healthz are public.
 """
 
 import os
@@ -10,21 +11,33 @@ from pathlib import Path
 from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 
-#: Directory for user-managed configuration and runtime state.
-DATA_DIR = Path(os.environ.get("SHUUKATSU_DATA_DIR", "/data"))
-
-#: Directory with the Zola-built static frontend.
-STATIC_DIR = Path(os.environ.get("SHUUKATSU_STATIC_DIR", "../frontend/public"))
+from .auth import install_auth
 
 
-def create_app() -> FastAPI:
+def create_app(data_dir: Path | None = None, static_dir: Path | None = None) -> FastAPI:
     """Create and configure the FastAPI application.
+
+    Parameters
+    ----------
+    data_dir:
+        Directory for config.json / state.json / secrets.json. Defaults to
+        the SHUUKATSU_DATA_DIR environment variable or ``/data``.
+    static_dir:
+        Directory with the Zola-built frontend. Defaults to the
+        SHUUKATSU_STATIC_DIR environment variable or ``../frontend/public``.
 
     Returns
     -------
     FastAPI
         The configured application, ready for uvicorn.
     """
+    resolved_data_dir = data_dir or Path(os.environ.get("SHUUKATSU_DATA_DIR", "/data"))
+    resolved_static_dir = static_dir or Path(
+        os.environ.get("SHUUKATSU_STATIC_DIR", "../frontend/public")
+    )
+
+    resolved_data_dir.mkdir(parents=True, exist_ok=True)
+
     app = FastAPI(title="shuukatsu")
 
     @app.get("/healthz")
@@ -38,7 +51,12 @@ def create_app() -> FastAPI:
         """
         return {"status": "ok"}
 
-    if STATIC_DIR.is_dir():
-        app.mount("/", StaticFiles(directory=STATIC_DIR, html=True), name="static")
+    install_auth(app, resolved_data_dir)
+
+    # The catch-all static mount goes last so the API routes win.
+    if resolved_static_dir.is_dir():
+        app.mount(
+            "/", StaticFiles(directory=resolved_static_dir, html=True), name="static"
+        )
 
     return app
