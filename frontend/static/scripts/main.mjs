@@ -163,6 +163,24 @@ function settingsFromForm() {
   };
 }
 
+function saveErrorMessage(body, status) {
+  // Two error shapes: our "missing fields" object and FastAPI's
+  // pydantic validation array (e.g. a port out of range).
+  const detail = body?.detail;
+  if (detail?.missing) {
+    return `Missing: ${detail.missing.join(", ")}`;
+  }
+  if (Array.isArray(detail) && detail.length > 0) {
+    return detail
+      .map((error) => {
+        const field = (error.loc ?? []).slice(1).join(".");
+        return field ? `${field}: ${error.msg}` : error.msg;
+      })
+      .join("; ");
+  }
+  return `Save failed (status ${status}).`;
+}
+
 async function saveSettings() {
   const result = document.getElementById("settings-result");
   result.hidden = true;
@@ -175,10 +193,7 @@ async function saveSettings() {
     result.textContent = "Settings saved.";
     result.classList.remove("alert--error");
   } else {
-    const missing = body?.detail?.missing;
-    result.textContent = missing
-      ? `Missing: ${missing.join(", ")}`
-      : `Save failed (status ${status}).`;
+    result.textContent = saveErrorMessage(body, status);
     result.classList.add("alert--error");
   }
   result.hidden = false;
