@@ -182,6 +182,14 @@ function saveErrorMessage(body, status) {
 }
 
 async function saveSettings() {
+  const button = document.getElementById("save-settings");
+  if (button.disabled) {
+    return; // a save is already running
+  }
+  const originalLabel = button.textContent;
+  button.disabled = true;
+  button.textContent = "Saving…";
+
   const result = document.getElementById("settings-result");
   result.hidden = true;
   const { ok, body, status } = await fetchJson("/api/settings", {
@@ -189,10 +197,16 @@ async function saveSettings() {
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(settingsFromForm()),
   });
+  button.disabled = false;
   if (ok) {
+    button.textContent = "Saved ✓";
+    setTimeout(() => {
+      button.textContent = originalLabel;
+    }, 2000);
     result.textContent = "Settings saved.";
     result.classList.remove("alert--error");
   } else {
+    button.textContent = originalLabel;
     result.textContent = saveErrorMessage(body, status);
     result.classList.add("alert--error");
   }

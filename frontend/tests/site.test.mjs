@@ -19,6 +19,9 @@ test("Zola generates the shuukatsu pages, Kohaku styles, and scripts", async () 
   assert.match(mainScript, /\/api\/test-smtp/);
   assert.match(mainScript, /\/api\/trigger/);
   assert.match(mainScript, /\/api\/attachments/);
+  // The save button gives immediate feedback where the user is looking.
+  assert.match(mainScript, /Saving…/);
+  assert.match(mainScript, /Saved ✓/);
 
   // Status page: skeleton, theme switcher, and the test buttons.
   assert.match(statusHtml, /<html lang="en" data-theme="dusk">/);
