@@ -85,3 +85,16 @@ def test_missing_fields_lists_what_is_absent() -> None:
         "package.recipients",
         "package.subject",
     ]
+
+
+def test_base_url_requires_a_scheme() -> None:
+    """A schemeless base URL would produce broken links in the emails."""
+    import pytest
+    from pydantic import ValidationError
+
+    with pytest.raises(ValidationError):
+        Settings(base_url="localhost:8000")
+    assert (
+        Settings(base_url="http://localhost:8000").base_url == "http://localhost:8000"
+    )
+    assert Settings(base_url="").base_url == ""  # empty is allowed (unconfigured)

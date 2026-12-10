@@ -6,7 +6,7 @@ import json
 import os
 from pathlib import Path
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 
 class SmtpSettings(BaseModel):
@@ -43,6 +43,14 @@ class Settings(BaseModel):
     smtp: SmtpSettings = Field(default_factory=SmtpSettings)
     check_in: CheckInSettings = Field(default_factory=CheckInSettings)
     package: PackageSettings = Field(default_factory=PackageSettings)
+
+    @field_validator("base_url")
+    @classmethod
+    def base_url_has_scheme(cls, value: str) -> str:
+        """Require a scheme so the links in emails are absolute URLs."""
+        if value and not value.startswith(("http://", "https://")):
+            raise ValueError("base_url must start with http:// or https://")
+        return value
 
     @property
     def missing_fields(self) -> list[str]:
