@@ -25,8 +25,13 @@ class Attachment:
 def real_transport(
     host: str, port: int, username: str, password: str, message: EmailMessage
 ) -> None:
-    """Deliver a message over SMTP, using STARTTLS and login when configured."""
-    with smtplib.SMTP(host, port, timeout=30) as smtp:
+    """Deliver a message over SMTP with the TLS style the port implies.
+
+    Port 465 is implicit TLS (the connection is encrypted before any
+    SMTP conversation); port 587 is plaintext upgraded with STARTTLS.
+    """
+    connector = smtplib.SMTP_SSL if port == 465 else smtplib.SMTP
+    with connector(host, port, timeout=30) as smtp:
         if port == 587:
             smtp.starttls()
         if username:
