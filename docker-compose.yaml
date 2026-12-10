@@ -1,7 +1,6 @@
 services:
   shuukatsu:
-    build: .
-    image: shuukatsu
+    image: ghcr.io/divin/shuukatsu:latest
     restart: unless-stopped
     environment:
       TZ: ${TZ:-Europe/Berlin}
@@ -9,3 +8,4 @@ services:
       - "8000:8000"
     volumes:
       - ./shuukatsu-data:/data
+    stop_grace_period: 35s

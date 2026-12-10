@@ -42,11 +42,15 @@ A single Python process (FastAPI) serves the JSON API and the Zola-built UI, and
    sudo chown -R 10001:10001 ./shuukatsu-data
    ```
 
-3. Build and start:
+3. Start and follow the logs:
 
    ```sh
-   docker compose up -d --build
+   docker compose pull
+   docker compose up -d
+   docker compose logs -f shuukatsu
    ```
+
+   The Compose file pulls the published `ghcr.io/divin/shuukatsu` image; no local Docker build is needed. The container waits up to 35 seconds on shutdown so an in-flight email cycle can finish.
 
 4. Open <http://localhost:8000>, set a password on first run, and fill in the settings page: base URL (the address the email links will use), SMTP credentials, your check-in address, and the package email. Press **Test SMTP** until the email lands in your inbox.
 
