@@ -76,7 +76,7 @@ jobs:
 
       - name: Test frontend
         working-directory: frontend
-        run: node --test tests/
+        run: node --test
 
       - name: Build container image
         run: docker build --tag shuukatsu:ci .
