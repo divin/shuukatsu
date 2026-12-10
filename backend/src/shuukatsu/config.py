@@ -46,10 +46,14 @@ class Settings(BaseModel):
 
     @field_validator("base_url")
     @classmethod
-    def base_url_has_scheme(cls, value: str) -> str:
-        """Require a scheme so the links in emails are absolute URLs."""
-        if value and not value.startswith(("http://", "https://")):
-            raise ValueError("base_url must start with http:// or https://")
+    def base_url_gets_a_scheme(cls, value: str) -> str:
+        """Add http:// when the scheme is missing.
+
+        Coercing instead of rejecting keeps stored settings loadable:
+        a validator that breaks load would take every page down.
+        """
+        if value and "://" not in value:
+            return f"http://{value}"
         return value
 
     @property

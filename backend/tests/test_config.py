@@ -87,14 +87,21 @@ def test_missing_fields_lists_what_is_absent() -> None:
     ]
 
 
-def test_base_url_requires_a_scheme() -> None:
-    """A schemeless base URL would produce broken links in the emails."""
-    import pytest
-    from pydantic import ValidationError
-
-    with pytest.raises(ValidationError):
-        Settings(base_url="localhost:8000")
+def test_base_url_gets_a_scheme() -> None:
+    """A schemeless base URL is coerced, not rejected, so old files load."""
+    assert Settings(base_url="localhost:8000").base_url == "http://localhost:8000"
     assert (
-        Settings(base_url="http://localhost:8000").base_url == "http://localhost:8000"
+        Settings(base_url="https://shuukatsu.example").base_url
+        == "https://shuukatsu.example"
     )
     assert Settings(base_url="").base_url == ""  # empty is allowed (unconfigured)
+
+
+def test_load_coerces_a_schemeless_stored_base_url(tmp_path: Path) -> None:
+    """Settings saved before the scheme rule must still load."""
+    import json
+
+    (tmp_path / "config.json").write_text(
+        json.dumps({"base_url": "localhost:8000"}), encoding="utf-8"
+    )
+    assert load_settings(tmp_path).base_url == "http://localhost:8000"
