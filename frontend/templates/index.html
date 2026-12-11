@@ -1,11 +1,14 @@
-<!doctype html>
-<html lang="en" data-theme="dusk">
-  <head>
-    <meta charset="utf-8">
-    <meta http-equiv="refresh" content="0; url=/status/">
-    <title>shuukatsu</title>
-  </head>
-  <body>
-    <p>Redirecting to <a href="/status/">the status page</a>…</p>
-  </body>
-</html>
+{% extends "base.html" %}
+
+{% block title %}shuukatsu{% endblock title %}
+
+{% block favicon %}<link rel="icon" href="/favicon.svg">{% endblock favicon %}
+
+{% block head_extra %}
+  <meta http-equiv="refresh" content="0; url=/status/">
+  <link rel="stylesheet" href="/main.css">
+{% endblock head_extra %}
+
+{% block content %}
+  <p>Redirecting to <a href="/status/">the status page</a>…</p>
+{% endblock content %}

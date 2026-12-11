@@ -1,5 +1,12 @@
 base_url = "http://localhost:8000/"
 title = "shuukatsu"
+description = "A self-hosted dead man's switch."
 compile_sass = true
 generate_sitemap = false
 build_search_index = false
+theme = "kohaku"
+
+[extra]
+kohaku_default_theme = "dusk"
+kohaku_nav = [{ name = "Status", path = "/status/" }, { name = "Settings", path = "/settings/" }]
+kohaku_footer_text = "shuukatsu — a dead man's switch on your own hardware."

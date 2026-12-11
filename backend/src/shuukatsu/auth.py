@@ -58,6 +58,7 @@ def _login_page(mode: str, error: str | None = None) -> str:
         if (stored) document.documentElement.dataset.theme = stored;
       }} catch (error) {{}}
     </script>
+    <link rel="stylesheet" href="/kohaku/kohaku.css">
     <link rel="stylesheet" href="/main.css">
   </head>
   <body>

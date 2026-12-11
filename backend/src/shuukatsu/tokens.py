@@ -29,6 +29,7 @@ def _page(title: str, message: str) -> str:
         if (stored) document.documentElement.dataset.theme = stored;
       }} catch (error) {{}}
     </script>
+    <link rel="stylesheet" href="/kohaku/kohaku.css">
     <link rel="stylesheet" href="/main.css">
   </head>
   <body>
