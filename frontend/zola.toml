@@ -8,6 +8,7 @@ theme = "kohaku"
 
 [extra]
 kohaku_default_theme = "dusk"
-kohaku_hide_brand = true
+kohaku_kanji = "終活"
+kohaku_tagline = "A self-hosted dead man's switch."
 kohaku_nav = [{ name = "Status", path = "/status/" }, { name = "Settings", path = "/settings/" }]
 kohaku_footer_text = "shuukatsu — a dead man's switch on your own hardware."
