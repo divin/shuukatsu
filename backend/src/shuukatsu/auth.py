@@ -42,7 +42,7 @@ def _login_page(mode: str, error: str | None = None) -> str:
         submit = "Save password"
     else:
         heading = "Sign in"
-        hint = "shuukatsu is protected by a password."
+        hint = "Shuukatsu is protected by a password."
         confirm_field = ""
         submit = "Sign in"
     error_html = f'      <p class="login-error">{error}</p>\n' if error else ""
@@ -51,7 +51,7 @@ def _login_page(mode: str, error: str | None = None) -> str:
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>shuukatsu — {heading}</title>
+    <title>Shuukatsu — {heading}</title>
     <script>
       try {{
         const stored = localStorage.getItem("kohaku-theme");
@@ -64,7 +64,7 @@ def _login_page(mode: str, error: str | None = None) -> str:
   <body>
     <main class="login-main">
       <form class="login-form" method="post" action="/login">
-        <h1>shuukatsu</h1>
+        <h1>Shuukatsu</h1>
         <p class="login-hint">{hint}</p>
 {error_html}        <label>Password
           <input type="password" name="password" required autocomplete="current-password">

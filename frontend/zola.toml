@@ -1,5 +1,5 @@
 base_url = "/"
-title = "shuukatsu"
+title = "Shuukatsu"
 description = "A self-hosted dead man's switch."
 compile_sass = true
 generate_sitemap = false

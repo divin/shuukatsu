@@ -22,7 +22,7 @@ def _page(title: str, message: str) -> str:
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>shuukatsu — {title}</title>
+    <title>Shuukatsu — {title}</title>
     <script>
       try {{
         const stored = localStorage.getItem("kohaku-theme");
@@ -113,7 +113,7 @@ def install_token_routes(app: FastAPI, data_dir: Path, transport: Transport) -> 
             settings,
             transport,
             settings.check_in.recipient,
-            f"shuukatsu: {title.lower()}",
+            f"Shuukatsu: {title.lower()}",
             receipt,
         )
         return HTMLResponse(_page(title, message))
