@@ -1,6 +1,6 @@
 [project]
 name = "shuukatsu"
-version = "0.1.2"
+version = "0.2.0"
 description = "A self-hosted dead man's switch: monthly check-in emails, and a package email to your people if you stop answering."
 readme = "README.md"
 authors = [
