@@ -19,7 +19,13 @@ function formatDate(value) {
   if (!value) {
     return "—";
   }
-  return new Date(value).toLocaleString();
+  const date = new Date(value);
+  const pad = (n) => String(n).padStart(2, "0");
+  const day = pad(date.getDate());
+  const month = pad(date.getMonth() + 1);
+  const hours = pad(date.getHours());
+  const minutes = pad(date.getMinutes());
+  return `${day}-${month}-${date.getFullYear()} ${hours}:${minutes}`;
 }
 
 async function fetchJson(url, options) {

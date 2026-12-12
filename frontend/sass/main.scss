@@ -33,8 +33,14 @@
     overflow-wrap: anywhere;
 }
 
+// Vertically stacked cards (outside grids) keep a margin; grid cells
+// align via the grid gap alone, so the status cards stay equal-height.
 .card + .card {
     margin-top: var(--space-4);
+}
+
+.status-grid .card + .card {
+    margin-top: 0;
 }
 
 @media (max-width: 760px) {
