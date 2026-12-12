@@ -9,5 +9,5 @@ theme = "kohaku"
 [extra]
 kohaku_default_theme = "dusk"
 kohaku_kanji = "終活"
-kohaku_tagline = "A self-hosted dead man's switch."
+kohaku_tagline = "A self-hosted dead man's switch"
 kohaku_nav = [{ name = "Status", path = "/status/" }, { name = "Settings", path = "/settings/" }]
