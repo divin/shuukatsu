@@ -61,9 +61,13 @@ def install_status_routes(app: FastAPI, data_dir: Path) -> None:
     @app.post("/api/settings")
     def update_settings(settings: Settings) -> dict[str, str]:
         """Validate and persist the settings from the form."""
-        if settings.missing_fields:
-            raise HTTPException(
-                status_code=422, detail={"missing": settings.missing_fields}
-            )
+        # An empty package list is savable: the app simply stays
+        # unconfigured (missing_fields still reports it). Only
+        # incomplete packages block saving.
+        blocking = [
+            field for field in settings.missing_fields if field != "package.packages"
+        ]
+        if blocking:
+            raise HTTPException(status_code=422, detail={"missing": blocking})
         save_settings(data_dir, settings)
         return {"status": "saved"}

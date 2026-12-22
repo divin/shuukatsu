@@ -1,4 +1,4 @@
-"""Tests for the one-shot package email sent when the deadline passes."""
+"""Tests for the per-recipient package emails sent when the deadline passes."""
 
 from __future__ import annotations
 
@@ -6,7 +6,10 @@ from collections.abc import Callable
 from datetime import UTC, datetime, timedelta
 from email.message import EmailMessage
 
+import pytest
+
 from shuukatsu.config import Settings
+from shuukatsu.mailing import Attachment
 from shuukatsu.package import build_package_email, send_package
 from shuukatsu.scheduler import run_cycle
 from shuukatsu.state import State
@@ -20,9 +23,20 @@ def make_settings() -> Settings:
         smtp={"host": "mail.example", "port": 587, "from_address": "f@example.com"},
         check_in={"recipient": "me@example.com", "interval_days": 30},
         package={
-            "recipients": ["a@example.com", "b@example.com"],
-            "subject": "important stuff",
-            "body": "Here is what I asked to be sent.",
+            "packages": [
+                {
+                    "id": "a",
+                    "email": "a@example.com",
+                    "subject": "for a",
+                    "body": "Here is what I asked to be sent to a.",
+                },
+                {
+                    "id": "b",
+                    "email": "b@example.com",
+                    "subject": "for b",
+                    "body": "Here is what I asked to be sent to b.",
+                },
+            ]
         },
     )
 
@@ -47,27 +61,72 @@ def text_of(message: EmailMessage) -> str:
     return message.get_content()
 
 
-def test_build_package_email_uses_configured_subject_and_body() -> None:
+def test_build_package_email_uses_recipient_subject_and_body() -> None:
     settings = make_settings()
-    subject, text_body, html_body = build_package_email(settings, "r" * 64)
-    assert subject == "important stuff"
-    assert "Here is what I asked to be sent." in text_body
-    assert "Here is what I asked to be sent." in html_body
+    recipient = settings.package.packages[1]
+    subject, text_body, html_body = build_package_email(settings, recipient, "r" * 64)
+    assert subject == "for b"
+    assert "sent to b" in text_body
+    assert "sent to b" in html_body
+    assert "sent to a" not in text_body
 
 
 def test_build_package_email_contains_rearm_link() -> None:
     settings = make_settings()
-    _, text_body, html_body = build_package_email(settings, "r" * 64)
+    _, text_body, html_body = build_package_email(
+        settings, settings.package.packages[0], "r" * 64
+    )
     link = "http://shuukatsu.example/api/tokens/confirm/" + "r" * 64
     assert link in text_body
     assert link in html_body
 
 
-def test_send_package_sends_to_all_recipients() -> None:
+def test_send_package_sends_one_email_per_recipient() -> None:
     captured, transport = capturing_transport()
     send_package(make_settings(), State(), NOW, transport=transport)
-    assert len(captured) == 1
-    assert captured[0]["To"] == "a@example.com, b@example.com"
+    assert len(captured) == 2
+    assert captured[0]["To"] == "a@example.com"
+    assert captured[1]["To"] == "b@example.com"
+    assert captured[0]["Subject"] == "for a"
+    assert captured[1]["Subject"] == "for b"
+
+
+def test_send_package_attaches_only_the_recipients_files() -> None:
+    captured, transport = capturing_transport()
+    send_package(
+        make_settings(),
+        State(),
+        NOW,
+        transport=transport,
+        attachments_by_recipient={
+            "a": [
+                Attachment(
+                    name="for-a.pdf", content=b"a", content_type="application/pdf"
+                )
+            ],
+            "b": [
+                Attachment(
+                    name="for-b.pdf", content=b"b", content_type="application/pdf"
+                )
+            ],
+        },
+    )
+
+    def filenames(message: EmailMessage) -> list[str | None]:
+        return [
+            part.get_filename() for part in message.iter_parts() if part.get_filename()
+        ]
+
+    assert filenames(captured[0]) == ["for-a.pdf"]
+    assert filenames(captured[1]) == ["for-b.pdf"]
+
+
+def test_send_package_with_no_packages_raises() -> None:
+    settings = make_settings()
+    settings.package.packages = []
+    _, transport = capturing_transport()
+    with pytest.raises(ValueError):
+        send_package(settings, State(), NOW, transport=transport)
 
 
 def test_send_package_returns_triggered_state() -> None:
@@ -93,6 +152,6 @@ def test_run_cycle_sends_package_when_deadline_passed() -> None:
     updated = run_cycle(
         make_settings(), state, NOW, transport=transport, trigger=send_package
     )
-    assert len(captured) == 1
+    assert len(captured) == 2
     assert updated.triggered_at == NOW
-    assert "important stuff" in (captured[0]["Subject"] or "")
+    assert "for a" in (captured[0]["Subject"] or "")

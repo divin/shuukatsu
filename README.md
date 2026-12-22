@@ -25,7 +25,7 @@ A single Python process (FastAPI) serves the JSON API and the Zola-built UI, and
 ## ✨ Features
 
 - **Check-in emails:** a plain-text + HTML check-in with one-click **confirm** and **pause** links every configured interval (30 days by default), delivered through your own SMTP server (STARTTLS on 587, implicit TLS on 465).
-- **One-shot package:** when the deadline window (60 days by default) passes without a confirmation, your prepared email — subject, body, and up to 10 attachments (25 MB total) — goes to your recipients exactly once.
+- **Personal package emails:** when the deadline window (60 days by default) passes without a confirmation, each recipient gets their own personal email — their own subject, body, and up to 10 attachments (25 MB total per recipient) — exactly once.
 - **Self-healing:** the package email carries a re-arm link; clicking it clears the triggered state and restarts the cycle from that moment.
 - **Pause without consequences:** the pause link silences check-ins for a fixed number of days and pushes the deadline out with it — a long vacation never triggers the package.
 - **Rehearsal buttons:** **Test SMTP** (a real email to your own address) and **Trigger now** (the real package, behind a confirmation dialog) let you exercise the whole mechanism before it matters.
@@ -71,7 +71,7 @@ Local runs store their data in the ignored `.local-data/` directory — producti
 | GET | `/healthz` | liveness probe (public) |
 | GET / POST | `/api/settings` | read / save the configuration (session) |
 | GET | `/api/status` | state, next check-in, deadline, last event (session) |
-| GET / POST / DELETE | `/api/attachments` | list, upload, remove package attachments (session) |
+| GET / POST / DELETE | `/api/attachments?recipient_id=…` | list, upload, remove one recipient's package attachments (session); `DELETE /api/attachments/{recipient_id}/{name}` removes a single file |
 | POST | `/api/test-smtp` | send a test email to the check-in address (session) |
 | POST | `/api/trigger` | send the package now and mark triggered (session) |
 | GET | `/api/tokens/confirm/{token}` | confirm a check-in, or re-arm after a trigger (public, single-use) |

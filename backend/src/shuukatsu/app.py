@@ -6,6 +6,7 @@ behind a single password gate; the token endpoints and /healthz are public.
 """
 
 import asyncio
+import logging
 import os
 from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
@@ -16,12 +17,13 @@ from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 
 from .actions_api import install_action_routes
-from .attachments import load_attachments
 from .attachments_api import install_attachment_routes
 from .auth import install_auth
 from .config import Settings
 from .mailing import Transport, real_transport
-from .package import send_package
+from .package import package_attachments_by_recipient, send_package
+
+logger = logging.getLogger(__name__)
 from .scheduler import run_due_cycle, start_cycle_scheduler
 from .state import State
 from .status_api import install_status_routes
@@ -72,27 +74,33 @@ def create_app(
             now: datetime,
             transport: Transport,
         ) -> State:
-            """Send the package with the stored attachments."""
+            """Send the package with each recipient's stored attachments."""
             return send_package(
                 settings,
                 state,
                 now,
                 transport,
-                attachments=load_attachments(resolved_data_dir),
+                attachments_by_recipient=package_attachments_by_recipient(
+                    resolved_data_dir, settings
+                ),
             )
 
         if start_scheduler:
             scheduler = start_cycle_scheduler(
                 resolved_data_dir, transport, trigger=package_trigger
             )
+
             # A dead man's switch must react on startup, not up to a day later.
+            def run_startup_cycle() -> None:
+                # A startup SMTP failure must not crash the app; the
+                # scheduler retries on its next cycle.
+                try:
+                    run_due_cycle(resolved_data_dir, transport, package_trigger)
+                except Exception:
+                    logger.exception("startup cycle failed")
+
             startup_task = asyncio.create_task(
-                asyncio.to_thread(
-                    run_due_cycle,
-                    resolved_data_dir,
-                    transport,
-                    package_trigger,
-                ),
+                asyncio.to_thread(run_startup_cycle),
                 name="startup-cycle",
             )
         try:

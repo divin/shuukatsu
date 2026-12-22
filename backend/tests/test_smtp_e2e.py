@@ -76,9 +76,14 @@ def make_settings(port: int) -> Settings:
         },
         check_in={"recipient": "me@example.com"},
         package={
-            "recipients": ["a@example.com"],
-            "subject": "important stuff",
-            "body": "body",
+            "packages": [
+                {
+                    "id": "a",
+                    "email": "a@example.com",
+                    "subject": "important stuff",
+                    "body": "body",
+                }
+            ]
         },
     )
 
@@ -109,7 +114,9 @@ def test_package_delivered_over_real_smtp_with_attachment(
         overdue,
         utcnow(),
         transport=real_transport,
-        attachments=[Attachment("note.txt", b"hello from the vault", "text/plain")],
+        attachments_by_recipient={
+            "a": [Attachment("note.txt", b"hello from the vault", "text/plain")]
+        },
     )
     assert updated.triggered_at is not None
     assert len(collector.envelopes) == 1

@@ -6,10 +6,9 @@ from pathlib import Path
 
 from fastapi import FastAPI, HTTPException
 
-from .attachments import load_attachments
 from .config import load_settings
 from .mailing import Transport, real_transport, send_mail
-from .package import send_package
+from .package import package_attachments_by_recipient, send_package
 from .state import load_state, save_state, utcnow
 
 #: Subject of the SMTP test email.
@@ -64,12 +63,19 @@ def install_action_routes(
                 status_code=409,
                 detail="already triggered; use the re-arm link in the package email",
             )
-        updated = send_package(
-            settings,
-            state,
-            utcnow(),
-            transport=transport,
-            attachments=load_attachments(data_dir),
-        )
+        try:
+            updated = send_package(
+                settings,
+                state,
+                utcnow(),
+                transport=transport,
+                attachments_by_recipient=package_attachments_by_recipient(
+                    data_dir, settings
+                ),
+            )
+        except Exception as error:
+            raise HTTPException(
+                status_code=502, detail=f"package delivery failed: {error}"
+            ) from error
         save_state(data_dir, updated)
         return {"status": "triggered"}

@@ -78,24 +78,10 @@
     </section>
 
     <section class="card" aria-labelledby="package-heading">
-      <h2 id="package-heading" class="card-title">Package email</h2>
-      <div class="field">
-        <label for="package-recipients">Recipients (comma-separated)</label>
-        <input id="package-recipients" class="input" name="package_recipients" type="text" placeholder="name@example.com, other@example.com" autocomplete="off">
-      </div>
-      <div class="field">
-        <label for="package-subject">Subject</label>
-        <input id="package-subject" class="input" name="package_subject" type="text">
-      </div>
-      <div class="field">
-        <label for="package-body">Body</label>
-        <textarea id="package-body" class="textarea" name="package_body"></textarea>
-      </div>
-      <div class="field">
-        <label for="package-attachments">Attachments (up to 10 files, 25 MB total)</label>
-        <input id="package-attachments" class="input" name="package_attachments" type="file" multiple>
-      </div>
-      <ul id="attachment-list" class="attachment-list"></ul>
+      <h2 id="package-heading" class="card-title">Package emails</h2>
+      <p>Each recipient gets their own personal email with their own attachments (up to 10 files, 25 MB total per recipient).</p>
+      <div id="recipient-cards"></div>
+      <button id="add-recipient" class="button" type="button">Add recipient</button>
     </section>
 
     <p id="settings-result" class="alert" role="status" hidden></p>

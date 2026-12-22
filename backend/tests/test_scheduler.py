@@ -27,7 +27,11 @@ def make_settings() -> Settings:
             "interval_days": 30,
             "deadline_window_days": 60,
         },
-        package={"recipients": ["a@example.com"], "subject": "s", "body": "b"},
+        package={
+            "packages": [
+                {"id": "a", "email": "a@example.com", "subject": "s", "body": "b"}
+            ]
+        },
     )
 
 

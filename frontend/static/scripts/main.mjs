@@ -71,7 +71,7 @@ async function initStatusPage() {
   });
 
   document.getElementById("trigger-now").addEventListener("click", async () => {
-    if (!confirm("Send the package email to all recipients right now?")) {
+    if (!confirm("Send each recipient their personal package now?")) {
       return;
     }
     showActionsResult("Sending package…", false);
@@ -107,14 +107,95 @@ async function initSettingsPage() {
   const { ok, body } = await fetchJson("/api/settings");
   if (ok && body) {
     fillForm(body);
+  } else {
+    renderRecipientCards([]);
   }
   document.getElementById("save-settings").addEventListener("click", () => {
     saveSettings();
   });
-  document
-    .getElementById("package-attachments")
-    .addEventListener("change", uploadAttachments);
-  listAttachments();
+  document.getElementById("add-recipient").addEventListener("click", () => {
+    document
+      .getElementById("recipient-cards")
+      .append(createRecipientCard({}));
+  });
+}
+
+function newRecipientId() {
+  // crypto.randomUUID only exists in secure contexts; plain HTTP on a
+  // LAN/Tailscale address is not one. Fall back to a random id that
+  // still matches the backend's [A-Za-z0-9_-]+ rule.
+  if (typeof crypto !== "undefined" && crypto.randomUUID) {
+    return crypto.randomUUID();
+  }
+  return `pkg-${Math.random().toString(36).slice(2)}${Date.now().toString(36)}`;
+}
+
+function renderRecipientCards(packages) {
+  const container = document.getElementById("recipient-cards");
+  container.textContent = "";
+  const cards = packages.length > 0 ? packages : [{}];
+  for (const recipient of cards) {
+    container.append(createRecipientCard(recipient));
+  }
+}
+
+function createRecipientCard(recipient) {
+  const card = document.createElement("div");
+  card.className = "recipient-card";
+  card.dataset.id = recipient.id ?? newRecipientId();
+
+  const heading = document.createElement("h3");
+  heading.className = "card-title";
+  heading.textContent = recipient.name || recipient.email || "Recipient";
+
+  const removeCard = document.createElement("button");
+  removeCard.type = "button";
+  removeCard.className = "button button--ghost button--danger";
+  removeCard.textContent = "Remove recipient";
+  removeCard.addEventListener("click", () => card.remove());
+
+  card.append(heading, removeCard);
+  card.append(
+    recipientField("name", "Name (optional)", recipient.name, "text"),
+    recipientField("email", "Email", recipient.email, "email"),
+    recipientField("subject", "Subject", recipient.subject, "text"),
+    recipientField("body", "Body", recipient.body, "textarea"),
+  );
+
+  const fileField = document.createElement("div");
+  fileField.className = "field";
+  const fileLabel = document.createElement("label");
+  fileLabel.textContent =
+    "Attachments (up to 10 files, 25 MB total for this recipient)";
+  const fileInput = document.createElement("input");
+  fileInput.className = "input";
+  fileInput.type = "file";
+  fileInput.multiple = true;
+  fileInput.addEventListener("change", () => uploadAttachments(card, fileInput));
+  fileField.append(fileLabel, fileInput);
+
+  const list = document.createElement("ul");
+  list.className = "attachment-list";
+  card.append(fileField, list);
+  listAttachmentsForCard(card);
+  return card;
+}
+
+function recipientField(field, labelText, value, kind) {
+  const wrapper = document.createElement("div");
+  wrapper.className = "field";
+  const label = document.createElement("label");
+  label.textContent = labelText;
+  const input =
+    kind === "textarea" ? document.createElement("textarea") : document.createElement("input");
+  input.className = kind === "textarea" ? "textarea" : "input";
+  input.dataset.field = field;
+  if (kind !== "textarea") {
+    input.type = kind;
+  }
+  input.value = value ?? "";
+  wrapper.append(label, input);
+  return wrapper;
 }
 
 function fillForm(settings) {
@@ -134,9 +215,7 @@ function fillForm(settings) {
   set("check-interval", settings.check_in?.interval_days ?? "");
   set("deadline-window", settings.check_in?.deadline_window_days ?? "");
   set("pause-days", settings.check_in?.pause_days ?? "");
-  set("package-recipients", (settings.package?.recipients ?? []).join(", "));
-  set("package-subject", settings.package?.subject);
-  set("package-body", settings.package?.body);
+  renderRecipientCards(settings.package?.packages ?? []);
 }
 
 function settingsFromForm() {
@@ -159,12 +238,19 @@ function settingsFromForm() {
       pause_days: Number(value("pause_days")) || 30,
     },
     package: {
-      recipients: value("package_recipients")
-        .split(",")
-        .map((part) => part.trim())
-        .filter(Boolean),
-      subject: value("package_subject"),
-      body: value("package_body"),
+      packages: [...document.querySelectorAll(".recipient-card")].map(
+        (card) => {
+          const fieldValue = (field) =>
+            card.querySelector(`[data-field="${field}"]`)?.value.trim() ?? "";
+          return {
+            id: card.dataset.id,
+            name: fieldValue("name"),
+            email: fieldValue("email"),
+            subject: fieldValue("subject"),
+            body: fieldValue("body"),
+          };
+        },
+      ),
     },
   };
 }
@@ -219,8 +305,8 @@ async function saveSettings() {
   result.hidden = false;
 }
 
-async function uploadAttachments(event) {
-  const files = event.target.files;
+async function uploadAttachments(card, fileInput) {
+  const files = fileInput.files;
   if (!files || files.length === 0) {
     return;
   }
@@ -228,23 +314,25 @@ async function uploadAttachments(event) {
   for (const file of files) {
     form.append("files", file);
   }
-  const { ok, body } = await fetchJson("/api/attachments", {
-    method: "POST",
-    body: form,
-  });
-  event.target.value = "";
+  const { ok, body } = await fetchJson(
+    `/api/attachments?recipient_id=${encodeURIComponent(card.dataset.id)}`,
+    { method: "POST", body: form },
+  );
+  fileInput.value = "";
   if (!ok) {
     showSettingsResult(
       `Upload failed: ${body?.detail ?? "unknown error"}`,
       true,
     );
   }
-  listAttachments();
+  listAttachmentsForCard(card);
 }
 
-async function listAttachments() {
-  const { ok, body } = await fetchJson("/api/attachments");
-  const list = document.getElementById("attachment-list");
+async function listAttachmentsForCard(card) {
+  const { ok, body } = await fetchJson(
+    `/api/attachments?recipient_id=${encodeURIComponent(card.dataset.id)}`,
+  );
+  const list = card.querySelector(".attachment-list");
   if (!list) {
     return;
   }
@@ -263,18 +351,21 @@ async function listAttachments() {
     remove.type = "button";
     remove.className = "button button--ghost";
     remove.textContent = "Remove";
-    remove.addEventListener("click", () => removeAttachment(attachment.name));
+    remove.addEventListener("click", () =>
+      removeAttachment(card, attachment.name),
+    );
 
     item.append(label, remove);
     list.append(item);
   }
 }
 
-async function removeAttachment(name) {
-  await fetchJson(`/api/attachments/${encodeURIComponent(name)}`, {
-    method: "DELETE",
-  });
-  listAttachments();
+async function removeAttachment(card, name) {
+  await fetchJson(
+    `/api/attachments/${encodeURIComponent(card.dataset.id)}/${encodeURIComponent(name)}`,
+    { method: "DELETE" },
+  );
+  listAttachmentsForCard(card);
 }
 
 function formatBytes(bytes) {

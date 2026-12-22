@@ -11,7 +11,7 @@ from fastapi.testclient import TestClient
 
 from shuukatsu.app import create_app
 from shuukatsu.config import Settings, save_settings
-from shuukatsu.state import State, save_state
+from shuukatsu.state import State, save_state, utcnow
 
 NOW = datetime(2026, 12, 6, tzinfo=UTC)
 
@@ -26,9 +26,14 @@ def make_settings() -> Settings:
         },
         check_in={"recipient": "me@example.com"},
         package={
-            "recipients": ["a@example.com"],
-            "subject": "important stuff",
-            "body": "body",
+            "packages": [
+                {
+                    "id": "a",
+                    "email": "a@example.com",
+                    "subject": "important stuff",
+                    "body": "body",
+                }
+            ]
         },
     )
 
@@ -89,16 +94,17 @@ def test_status_reports_triggered(tmp_path: Path) -> None:
 def test_status_reports_paused_until(tmp_path: Path) -> None:
     client = make_client(tmp_path)
     save_settings(tmp_path / "data", make_settings())
+    paused_until = utcnow() + timedelta(days=10)
     save_state(
         tmp_path / "data",
         State(
             last_checkin_sent_at=NOW - timedelta(days=5),
-            paused_until=NOW + timedelta(days=10),
+            paused_until=paused_until,
         ),
     )
     data = client.get("/api/status").json()
     assert data["state"] == "paused"
-    assert "2026-12-16" in data["paused_until"]
+    assert paused_until.date().isoformat() in data["paused_until"]
 
 
 def test_status_fresh_state_has_no_dates(tmp_path: Path) -> None:
@@ -132,9 +138,14 @@ def test_post_settings_saves_config(tmp_path: Path) -> None:
             },
             "check_in": {"recipient": "other@example.com"},
             "package": {
-                "recipients": ["a@example.com"],
-                "subject": "s",
-                "body": "b",
+                "packages": [
+                    {
+                        "id": "a",
+                        "email": "a@example.com",
+                        "subject": "s",
+                        "body": "b",
+                    }
+                ]
             },
         },
     )
@@ -143,6 +154,28 @@ def test_post_settings_saves_config(tmp_path: Path) -> None:
         client.get("/api/settings").json()["check_in"]["recipient"]
         == "other@example.com"
     )
+
+
+def test_post_settings_with_no_packages_saves_but_stays_unconfigured(
+    tmp_path: Path,
+) -> None:
+    client = make_client(tmp_path)
+    response = client.post(
+        "/api/settings",
+        json={
+            "base_url": "http://new.example",
+            "smtp": {
+                "host": "mail.example",
+                "port": 587,
+                "from_address": "f@example.com",
+            },
+            "check_in": {"recipient": "me@example.com"},
+            "package": {"packages": []},
+        },
+    )
+    assert response.status_code == 200, response.text
+    assert client.get("/api/settings").json()["package"]["packages"] == []
+    assert client.get("/api/status").json()["configured"] is False
 
 
 def test_post_settings_missing_fields_is_422(tmp_path: Path) -> None:

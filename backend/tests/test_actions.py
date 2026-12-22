@@ -23,9 +23,14 @@ def make_settings() -> Settings:
         },
         check_in={"recipient": "me@example.com"},
         package={
-            "recipients": ["a@example.com"],
-            "subject": "important stuff",
-            "body": "body",
+            "packages": [
+                {
+                    "id": "a",
+                    "email": "a@example.com",
+                    "subject": "important stuff",
+                    "body": "body",
+                }
+            ]
         },
     )
 
@@ -103,6 +108,14 @@ def test_trigger_now_sends_package_and_marks_state(tmp_path: Path) -> None:
     state = load_state(tmp_path / "data")
     assert state.triggered_at is not None
     assert state.last_event == "package sent"
+
+
+def test_trigger_now_smtp_failure_is_502(tmp_path: Path) -> None:
+    client = make_client(tmp_path, failing_transport)
+    save_settings(tmp_path / "data", make_settings())
+    response = client.post("/api/trigger")
+    assert response.status_code == 502
+    assert load_state(tmp_path / "data").triggered_at is None
 
 
 def test_trigger_now_when_already_triggered_is_409(tmp_path: Path) -> None:

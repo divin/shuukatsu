@@ -20,6 +20,10 @@ test("Zola generates the shuukatsu pages, Kohaku styles, and scripts", async () 
   assert.match(mainScript, /\/api\/test-smtp/);
   assert.match(mainScript, /\/api\/trigger/);
   assert.match(mainScript, /\/api\/attachments/);
+  assert.match(mainScript, /recipient_id=/);
+  assert.match(mainScript, /newRecipientId\(\)/);
+  // randomUUID is secure-context only; a plain-HTTP fallback must exist.
+  assert.match(mainScript, /Math\.random/);
   // The save button gives immediate feedback where the user is looking.
   assert.match(mainScript, /Saving…/);
   assert.match(mainScript, /Saved ✓/);
@@ -46,10 +50,9 @@ test("Zola generates the shuukatsu pages, Kohaku styles, and scripts", async () 
   assert.match(settingsHtml, /id="base-url"/);
   assert.match(settingsHtml, /id="smtp-host"/);
   assert.match(settingsHtml, /id="checkin-recipient"/);
-  assert.match(settingsHtml, /id="package-recipients"/);
-  assert.match(settingsHtml, /id="package-attachments"/);
+  assert.match(settingsHtml, /id="recipient-cards"/);
+  assert.match(settingsHtml, /id="add-recipient"/);
   assert.match(settingsHtml, /id="smtp-from"/);
-  assert.match(settingsHtml, /id="attachment-list"/);
   assert.match(settingsHtml, /id="save-settings"/);
 
   // Theme CSS carries the tokens and canonical components; main.css is

@@ -56,7 +56,11 @@ def app_env(tmp_path: Path) -> Iterator[AppEnv]:
         base_url="http://shuukatsu.example",
         smtp={"host": "mail.example", "port": 587, "from_address": "f@example.com"},
         check_in={"recipient": "me@example.com"},
-        package={"recipients": ["a@example.com"], "subject": "s", "body": "b"},
+        package={
+            "packages": [
+                {"id": "a", "email": "a@example.com", "subject": "s", "body": "b"}
+            ]
+        },
     )
     save_settings(tmp_path, settings)
     app = create_app(
